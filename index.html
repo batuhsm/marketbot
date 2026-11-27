@@ -3,206 +3,798 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Stars Market</title>
+    <title>Stars Store Pro</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg: var(--tg-theme-bg-color, #18222d);
-            --sec-bg: var(--tg-theme-secondary-bg-color, #212d3b);
-            --text: var(--tg-theme-text-color, #ffffff);
-            --hint: var(--tg-theme-hint-color, #7d8b99);
-            --btn: var(--tg-theme-button-color, #2ea6ff);
-            --btn-text: var(--tg-theme-button-text-color, #ffffff);
+            --bg: var(--tg-theme-bg-color, #0b0f19);
+            --card-bg: var(--tg-theme-secondary-bg-color, #151c2c);
+            --text: var(--tg-theme-text-color, #f8fafc);
+            --hint: var(--tg-theme-hint-color, #94a3b8);
+            --accent: var(--tg-theme-button-color, #3b82f6);
+            --accent-text: var(--tg-theme-button-text-color, #ffffff);
+            --gold: #fbbf24;
+            --gold-glow: rgba(251, 191, 36, 0.25);
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(21, 28, 44, 0.85);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
-        
-        .tabs { display: flex; background: var(--sec-bg); position: sticky; top: 0; z-index: 10; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .tab { flex: 1; text-align: center; padding: 14px 5px; font-size: 14px; font-weight: 600; color: var(--hint); cursor: pointer; }
-        .tab.active { color: var(--btn); border-bottom: 2px solid var(--btn); }
-        
-        .section { display: none; padding: 15px; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding-bottom: 90px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            padding: 16px 16px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px var(--gold-glow);
+        }
+
+        .brand-title h1 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-title span {
+            font-size: 11px;
+            color: var(--gold);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .promo-banner {
+            margin: 8px 16px 16px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(147, 51, 234, 0.2));
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .promo-info h3 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .promo-info p {
+            font-size: 12px;
+            color: var(--hint);
+        }
+
+        .promo-code {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--gold);
+            border: 1px dashed var(--gold);
+            cursor: pointer;
+        }
+
+        .controls {
+            padding: 0 16px;
+            margin-bottom: 12px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .search-input-wrap {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input-wrap input {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 14px 11px 36px;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input-wrap span {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            opacity: 0.6;
+        }
+
+        .sort-select {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0 12px;
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar { display: none; }
+
+        .cat-pill {
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--hint);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .cat-pill.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(251, 191, 36, 0.18);
+            color: var(--gold);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .stock-tag {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 10px;
+            color: var(--hint);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 3px 7px;
+            border-radius: 8px;
+        }
+
+        .card-visual {
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 46px;
+            margin: 14px 0 8px;
+            background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+            border-radius: 14px;
+        }
+
+        .card-cat {
+            font-size: 11px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .price-tag {
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--gold);
+        }
+
+        .add-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .section { display: none; }
         .section.active { display: block; }
+        .cart-container { padding: 16px; }
 
-        input { width: 100%; padding: 12px; border-radius: 10px; border: none; background: var(--sec-bg); color: var(--text); margin-bottom: 10px; font-size: 14px; }
-        .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; }
-        .cat-pill { background: var(--sec-bg); padding: 6px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
-        .cat-pill.active { background: var(--btn); color: var(--btn-text); }
+        .cart-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
 
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .card { background: var(--sec-bg); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-icon { font-size: 36px; text-align: center; margin: 10px 0; }
-        .card-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-        .card-stock { font-size: 11px; color: var(--hint); margin-bottom: 8px; }
-        .card-footer { display: flex; justify-content: space-between; align-items: center; }
-        .price { font-weight: bold; color: #ffd700; font-size: 14px; }
-        
-        button { background: var(--btn); color: var(--btn-text); border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-        button:active { opacity: 0.8; }
+        .cart-item-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
 
-        .list-item { background: var(--sec-bg); padding: 12px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .coupon-box { display: flex; gap: 8px; margin-top: 15px; }
-        .coupon-box input { margin-bottom: 0; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+        .cart-item-info span { font-size: 13px; color: var(--gold); font-weight: 700; }
+
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+            padding: 5px 8px;
+            border-radius: 10px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .coupon-card, .summary-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-top: 14px;
+        }
+
+        .coupon-row { display: flex; gap: 8px; }
+        .coupon-row input {
+            flex: 1;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-size: 14px;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .coupon-row button {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            border-radius: 12px;
+            padding: 0 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--hint);
+            margin-bottom: 8px;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 800;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            margin-top: 8px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 15px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 20px var(--gold-glow);
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            padding: 8px 16px 14px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--hint);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-item.active { color: var(--accent); }
+        .nav-icon { font-size: 20px; }
+
+        .cart-badge {
+            position: absolute;
+            top: -2px; right: 28%;
+            background: #ef4444; color: #fff;
+            font-size: 10px; font-weight: 800;
+            min-width: 18px; height: 18px;
+            border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            display: none; align-items: flex-end; z-index: 200;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-sheet {
+            background: var(--card-bg);
+            width: 100%;
+            border-radius: 24px 24px 0 0;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal-handle {
+            width: 40px; height: 4px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 2px; margin: 0 auto 16px;
+        }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--hint); }
+        .empty-state div { font-size: 48px; margin-bottom: 12px; }
     </style>
 </head>
 <body>
 
-    <div class="tabs">
-        <div class="tab active" onclick="switchTab('market', this)">🛍️ Market</div>
-        <div class="tab" onclick="switchTab('cart', this)">🛒 Sepet (<span id="cart-count">0</span>)</div>
+    <div class="header">
+        <div class="brand">
+            <div class="brand-logo">⭐</div>
+            <div class="brand-title">
+                <h1>Stars Store</h1>
+                <span>⚡ Anında Otomatik Teslimat</span>
+            </div>
+        </div>
     </div>
 
-    <div id="market" class="section active">
-        <input type="text" id="search" placeholder="🔍 Ürün ara..." oninput="renderProducts()">
-        <div class="categories" id="category-list"></div>
+    <div class="promo-banner" id="promo-banner">
+        <div class="promo-info">
+            <h3>🎁 İlk Siparişe Özel İndirim!</h3>
+            <p>Kupon koduna dokun ve kopyala</p>
+        </div>
+        <div class="promo-code" id="banner-code" onclick="copyPromo()">HOSGELDIN</div>
+    </div>
+
+    <div id="tab-market" class="section active">
+        <div class="controls">
+            <div class="search-bar">
+                <div class="search-input-wrap">
+                    <span>🔍</span>
+                    <input type="text" id="search-input" placeholder="Ürün veya hizmet ara..." oninput="renderProducts()">
+                </div>
+                <select class="sort-select" id="sort-select" onchange="renderProducts()">
+                    <option value="default">Sırala</option>
+                    <option value="asc">Fiyat: Artan</option>
+                    <option value="desc">Fiyat: Azalan</option>
+                </select>
+            </div>
+            <div class="categories" id="category-pills"></div>
+        </div>
         <div class="grid" id="product-grid"></div>
     </div>
 
-    <div id="cart" class="section">
-        <div id="cart-items"></div>
-        <div class="coupon-box">
-            <input type="text" id="coupon-input" placeholder="Kupon Kodu">
-            <button onclick="applyCoupon()">Uygula</button>
+    <div id="tab-cart" class="section">
+        <div class="cart-container">
+            <div id="cart-items-list"></div>
+            <div id="cart-footer-area" style="display:none;">
+                <div class="coupon-card">
+                    <div class="coupon-row">
+                        <input type="text" id="coupon-input" placeholder="KUPON KODU">
+                        <button onclick="applyCoupon()">Uygula</button>
+                    </div>
+                    <p id="coupon-feedback" style="font-size:12px; margin-top:8px;"></p>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-line">
+                        <span>Ara Toplam</span>
+                        <span id="subtotal-val">0 ⭐</span>
+                    </div>
+                    <div class="summary-line" id="discount-row" style="display:none; color:#4ade80;">
+                        <span>Kupon İndirimi</span>
+                        <span id="discount-val">-0 ⭐</span>
+                    </div>
+                    <div class="summary-total">
+                        <span>Ödenecek Tutar</span>
+                        <span id="final-total-val" style="color:var(--gold);">0 ⭐</span>
+                    </div>
+                </div>
+                <button class="checkout-btn" onclick="submitOrder()">⭐ Telegram Stars ile Öde</button>
+            </div>
         </div>
-        <p id="coupon-msg" style="font-size: 12px; margin-top: 6px;"></p>
-        <div style="margin-top: 20px; font-size: 18px; font-weight: bold; text-align: right;">
-            Toplam: <span id="total-price" style="color:#ffd700;">0</span> ⭐
+    </div>
+
+    <div id="tab-info" class="section">
+        <div class="cart-container">
+            <div class="summary-card">
+                <h3 style="margin-bottom:10px;">🛡️ Güvenli Alışveriş</h3>
+                <p style="font-size:13px; color:var(--hint); line-height:1.5; margin-bottom:14px;">
+                    Tüm ödemeler resmi <b>Telegram Stars (XTR)</b> altyapısı üzerinden güvence altındadır. Ödemeniz onaylandığı saniye siparişiniz işleme alınır.
+                </p>
+                <h3 style="margin-bottom:10px;">🎟️ Kupon Kullanımı</h3>
+                <p style="font-size:13px; color:var(--hint); line-height:1.5;">
+                    Sepet ekranındaki kupon alanına aktif indirim kodunuzu girerek sepet tutarından anında indirim kazanabilirsiniz.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="product-modal" onclick="closeModal(event)">
+        <div class="modal-sheet" onclick="event.stopPropagation()">
+            <div class="modal-handle"></div>
+            <div style="text-align:center; font-size:56px; margin-bottom:10px;" id="m-icon"></div>
+            <div style="text-align:center; font-size:12px; color:var(--accent); font-weight:700;" id="m-cat"></div>
+            <h2 style="text-align:center; font-size:20px; margin:4px 0 8px;" id="m-title"></h2>
+            <p style="text-align:center; font-size:13px; color:var(--hint); margin-bottom:16px;" id="m-desc"></p>
+            <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.2); padding:12px 16px; border-radius:14px; margin-bottom:16px;">
+                <span style="font-size:13px; color:var(--hint);">Birim Fiyat</span>
+                <span style="font-size:18px; font-weight:800; color:var(--gold);" id="m-price"></span>
+            </div>
+            <button class="checkout-btn" id="m-add-btn">🛒 Sepete Ekle</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchNav('market', this)">
+            <span class="nav-icon">🛍️</span>
+            <span>Mağaza</span>
+        </div>
+        <div class="nav-item" onclick="switchNav('cart', this)">
+            <span class="nav-icon">🛒</span>
+            <span class="cart-badge" id="nav-cart-badge" style="display:none;">0</span>
+            <span>Sepetim</span>
+        </div>
+        <div class="nav-item" onclick="switchNav('info', this)">
+            <span class="nav-icon">💎</span>
+            <span>Bilgi</span>
         </div>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
+        tg.ready();
         tg.expand();
 
-        let allProducts = [
-            { id: 1, name: "VIP Üyelik", price: 50, category: "Dijital", stock: 10, image: "👑" }
-        ];
-        let validCoupons = { "HOSGELDIN": 20 };
+        const urlParams = new URLSearchParams(window.location.search);
+        let products = [];
+        let coupons = {};
 
-        // Bottan URL ile gelen dinamik urun ve kuponlari coz
         try {
-            const params = new URLSearchParams(window.location.search);
-            const rawData = params.get("data");
-            if (rawData) {
-                const decoded = JSON.parse(decodeURIComponent(escape(atob(rawData.replace(/-/g, '+').replace(/_/g, '/')))));
-                if (decoded.p) allProducts = decoded.p;
-                if (decoded.c) validCoupons = decoded.c;
-            }
-        } catch (e) { console.error(e); }
+            if (urlParams.get('p')) products = JSON.parse(decodeURIComponent(urlParams.get('p')));
+            if (urlParams.get('c')) coupons = JSON.parse(decodeURIComponent(urlParams.get('c')));
+        } catch (e) {}
+
+        if (products.length === 0) {
+            products = [
+                { id: 1, name: "VIP Üyelik (1 Ay)", price: 50, category: "Dijital", stock: 100, image: "👑", badge: "Popüler", desc: "Tüm özel kanallara ve içeriklere 30 gün boyunca sınırsız erişim." },
+                { id: 2, name: "Özel Eğitim Seti", price: 25, category: "Eğitim", stock: 50, image: "📚", badge: "Yeni", desc: "Adım adım kapsamlı rehber ve dijital kaynak arşivi." },
+                { id: 3, name: "1000 Oyun Elması", price: 100, category: "Oyun", stock: 200, image: "💎", badge: "Hızlı", desc: "Hesabınıza saniyeler içinde otomatik tanımlanan oyun içi bakiye." },
+                { id: 4, name: "Birebir Danışmanlık", price: 250, category: "Hizmet", stock: 10, badge: "Sınırlı", image: "🚀", desc: "Uzman ekibimizle 45 dakikalık özel görüşme ve analiz seansı." }
+            ];
+            coupons = { "HOSGELDIN": 20 };
+        }
+
+        const couponKeys = Object.keys(coupons);
+        if (couponKeys.length > 0) {
+            document.getElementById("banner-code").innerText = couponKeys[0];
+        } else {
+            document.getElementById("promo-banner").style.display = "none";
+        }
 
         let cart = [];
-        let selectedCategory = "Tümü";
-        let appliedCoupon = "";
-        let discountPercent = 0;
+        let activeCategory = "Tümü";
+        let activeCoupon = "";
+        let discountRate = 0;
 
-        function switchTab(tabId, el) {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        function copyPromo() {
+            const code = document.getElementById("banner-code").innerText;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(code);
+            }
+            document.getElementById("coupon-input").value = code;
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+            tg.showAlert("Kupon kodu kopyalandı: " + code);
+        }
+
+        function switchNav(tab, el) {
+            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             el.classList.add('active');
-            document.getElementById(tabId).classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
         }
 
         function renderCategories() {
-            const cats = ["Tümü", ...new Set(allProducts.map(p => p.category))];
-            document.getElementById("category-list").innerHTML = cats.map(c => 
-                `<div class="cat-pill ${c === selectedCategory ? 'active' : ''}" onclick="selectCat('${c}')">${c}</div>`
+            const cats = ["Tümü", ...new Set(products.map(p => p.category))];
+            document.getElementById("category-pills").innerHTML = cats.map(c =>
+                '<div class="cat-pill ' + (c === activeCategory ? 'active' : '') + '" onclick="setCategory(\'' + c + '\')">' + c + '</div>'
             ).join("");
         }
 
-        function selectCat(cat) {
-            selectedCategory = cat;
+        function setCategory(cat) {
+            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+            activeCategory = cat;
             renderCategories();
             renderProducts();
         }
 
         function renderProducts() {
-            const q = document.getElementById("search").value.toLowerCase();
-            const filtered = allProducts.filter(p => 
-                (selectedCategory === "Tümü" || p.category === selectedCategory) &&
-                p.name.toLowerCase().includes(q)
+            const query = document.getElementById("search-input").value.toLowerCase();
+            const sort = document.getElementById("sort-select").value;
+            let list = products.filter(p =>
+                (activeCategory === "Tümü" || p.category === activeCategory) &&
+                p.name.toLowerCase().includes(query)
             );
-            document.getElementById("product-grid").innerHTML = filtered.map(p => `
-                <div class="card">
-                    <div class="card-icon">${p.image}</div>
-                    <div class="card-title">${p.name}</div>
-                    <div class="card-stock">Stok: ${p.stock}</div>
-                    <div class="card-footer">
-                        <span class="price">${p.price} ⭐</span>
-                        <button onclick="addToCart(${p.id})">+ Ekle</button>
-                    </div>
-                </div>
-            `).join("");
+            if (sort === "asc") list.sort((a, b) => a.price - b.price);
+            if (sort === "desc") list.sort((a, b) => b.price - a.price);
+
+            const grid = document.getElementById("product-grid");
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:span 2;"><div>🔍</div><p>Aradığınız kriterde ürün bulunamadı.</p></div>';
+                return;
+            }
+            grid.innerHTML = list.map(p =>
+                '<div class="card" onclick="openProductModal(' + p.id + ')">' +
+                    (p.badge ? '<span class="badge">' + p.badge + '</span>' : '') +
+                    '<span class="stock-tag">Stok: ' + p.stock + '</span>' +
+                    '<div class="card-visual">' + (p.image || '📦') + '</div>' +
+                    '<div class="card-cat">' + p.category + '</div>' +
+                    '<div class="card-title">' + p.name + '</div>' +
+                    '<div class="card-bottom">' +
+                        '<div class="price-tag">' + p.price + ' ⭐</div>' +
+                        '<button class="add-btn" onclick="event.stopPropagation(); addToCart(' + p.id + ')">+</button>' +
+                    '</div>' +
+                '</div>'
+            ).join("");
+        }
+
+        function openProductModal(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+            document.getElementById("m-icon").innerText = p.image || '📦';
+            document.getElementById("m-cat").innerText = p.category.toUpperCase();
+            document.getElementById("m-title").innerText = p.name;
+            document.getElementById("m-desc").innerText = p.desc || "Telegram Stars ile anında ve güvenli teslimat.";
+            document.getElementById("m-price").innerText = p.price + " ⭐";
+            document.getElementById("m-add-btn").onclick = function() {
+                addToCart(p.id);
+                document.getElementById("product-modal").classList.remove("open");
+            };
+            document.getElementById("product-modal").classList.add("open");
+        }
+
+        function closeModal(e) {
+            if (e.target.id === "product-modal") document.getElementById("product-modal").classList.remove("open");
         }
 
         function addToCart(id) {
-            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-            const prod = allProducts.find(p => p.id === id);
+            const p = products.find(x => x.id === id);
+            if (!p) return;
             const existing = cart.find(c => c.id === id);
             if (existing) {
-                if (existing.qty < prod.stock) existing.qty++;
+                if (existing.qty >= p.stock) return tg.showAlert("Maksimum stok adedine ulaştınız.");
+                existing.qty++;
             } else {
-                cart.push({ id: prod.id, name: prod.name, price: prod.price, image: prod.image, qty: 1 });
+                cart.push({ id: p.id, name: p.name, price: p.price, image: p.image || '📦', qty: 1 });
             }
+            if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
             updateCartUI();
         }
 
-        function removeFromCart(id) {
-            cart = cart.filter(c => c.id !== id);
+        function changeQty(id, delta) {
+            const idx = cart.findIndex(c => c.id === id);
+            if (idx === -1) return;
+            const p = products.find(x => x.id === id);
+            const newQty = cart[idx].qty + delta;
+            if (newQty <= 0) cart.splice(idx, 1);
+            else if (p && newQty <= p.stock) cart[idx].qty = newQty;
+            if (tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
             updateCartUI();
         }
 
         function applyCoupon() {
             const code = document.getElementById("coupon-input").value.trim().toUpperCase();
-            const msg = document.getElementById("coupon-msg");
-            if (validCoupons[code]) {
-                appliedCoupon = code;
-                discountPercent = validCoupons[code];
-                msg.style.color = "#4caf50";
-                msg.innerText = `✅ %${discountPercent} indirim uygulandı!`;
+            const fb = document.getElementById("coupon-feedback");
+            if (coupons[code]) {
+                activeCoupon = code;
+                discountRate = coupons[code];
+                fb.style.color = "#4ade80";
+                fb.innerText = "Kupon uygulandı! %" + discountRate + " indirim kazandınız.";
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
             } else {
-                appliedCoupon = "";
-                discountPercent = 0;
-                msg.style.color = "#e53935";
-                msg.innerText = "❌ Geçersiz kupon kodu.";
+                activeCoupon = "";
+                discountRate = 0;
+                fb.style.color = "#f87171";
+                fb.innerText = "Geçersiz veya süresi dolmuş kupon kodu.";
+                if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
             }
             updateCartUI();
         }
 
         function updateCartUI() {
-            document.getElementById("cart-count").innerText = cart.reduce((s, i) => s + i.qty, 0);
-            document.getElementById("cart-items").innerHTML = cart.length === 0 ? "<p>Sepetiniz boş.</p>" : 
-                cart.map(item => `
-                    <div class="list-item">
-                        <div><b>${item.image} ${item.name}</b><br><small>${item.price} ⭐ x ${item.qty}</small></div>
-                        <button onclick="removeFromCart(${item.id})" style="background:#e53935;">Sil</button>
-                    </div>
-                `).join("");
-            
-            let total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
-            if (discountPercent > 0 && total > 0) {
-                total = Math.max(1, Math.floor(total * (100 - discountPercent) / 100));
-            }
-            document.getElementById("total-price").innerText = total;
-
-            if (cart.length > 0) {
-                tg.MainButton.setText(`⭐ Ödemeye Geç (${total} Stars)`);
-                tg.MainButton.show();
+            const totalCount = cart.reduce((sum, i) => sum + i.qty, 0);
+            const badge = document.getElementById("nav-cart-badge");
+            if (totalCount > 0) {
+                badge.style.display = "flex";
+                badge.innerText = totalCount;
             } else {
-                tg.MainButton.hide();
+                badge.style.display = "none";
             }
+
+            const listEl = document.getElementById("cart-items-list");
+            const footerEl = document.getElementById("cart-footer-area");
+
+            if (cart.length === 0) {
+                listEl.innerHTML = '<div class="empty-state"><div>🛒</div><h3>Sepetiniz Şu An Boş</h3><p style="margin-top:6px;">Mağazadan ürün ekleyerek alışverişe başlayabilirsiniz.</p></div>';
+                footerEl.style.display = "none";
+                return;
+            }
+
+            footerEl.style.display = "block";
+            listEl.innerHTML = cart.map(item =>
+                '<div class="cart-item">' +
+                    '<div class="cart-item-icon">' + item.image + '</div>' +
+                    '<div class="cart-item-info">' +
+                        '<h4>' + item.name + '</h4>' +
+                        '<span>' + (item.price * item.qty) + ' ⭐</span>' +
+                    '</div>' +
+                    '<div class="qty-controls">' +
+                        '<button class="qty-btn" onclick="changeQty(' + item.id + ', -1)">-</button>' +
+                        '<span style="font-weight:700; font-size:14px;">' + item.qty + '</span>' +
+                        '<button class="qty-btn" onclick="changeQty(' + item.id + ', 1)">+</button>' +
+                    '</div>' +
+                '</div>'
+            ).join("");
+
+            const subtotal = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            let finalTotal = subtotal;
+            const discountRow = document.getElementById("discount-row");
+
+            if (discountRate > 0) {
+                finalTotal = Math.max(1, Math.floor(subtotal * (100 - discountRate) / 100));
+                const saved = subtotal - finalTotal;
+                discountRow.style.display = "flex";
+                document.getElementById("discount-val").innerText = "-" + saved + " ⭐ (%" + discountRate + ")";
+            } else {
+                discountRow.style.display = "none";
+            }
+
+            document.getElementById("subtotal-val").innerText = subtotal + " ⭐";
+            document.getElementById("final-total-val").innerText = finalTotal + " ⭐";
         }
 
-        tg.MainButton.onClick(() => {
+        function submitOrder() {
             if (cart.length === 0) return;
+            if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
             const payload = {
                 items: cart.map(i => ({ id: i.id, qty: i.qty })),
-                coupon: appliedCoupon
+                coupon: activeCoupon
             };
             tg.sendData(JSON.stringify(payload));
-        });
+        }
 
         renderCategories();
         renderProducts();
+        updateCartUI();
     </script>
 </body>
 </html>
